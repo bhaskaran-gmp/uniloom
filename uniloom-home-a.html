@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uniloom</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---- shared: a11y, placeholders, macro lens, strip ---- */
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(100% * var(--s,1));scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;padding:12px 18px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border-radius:4px}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--focus,#235579);outline-offset:3px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph{position:relative;overflow:hidden;background-color:var(--ph-bg,#cfc5b4);background-size:var(--tile,16px) var(--tile,16px)}
+.ph .tag{position:absolute;left:12px;bottom:12px;z-index:2;max-width:calc(100% - 24px);padding:.4rem .7rem;background:var(--bg);color:var(--ink);font-size:.8125rem;line-height:1.3;border-radius:2px}
+.macro{cursor:zoom-in}
+.macro .lens{position:absolute;z-index:3;width:clamp(120px,22vw,200px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .25s,transform .25s;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink),0 18px 40px rgba(0,0,0,.35);background-color:var(--ph-bg)}
+.macro.zoom .lens{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.macro .hint{position:absolute;right:12px;top:12px;z-index:2;padding:.35rem .6rem;background:var(--bg);color:var(--ink);font-size:.75rem;border-radius:2px}
+.strip{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;width:max-content;animation:run 38s linear infinite}
+.strip.paused .track,.strip:hover .track,.strip:focus-within .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.ctrl{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;min-width:44px;padding:0 1rem;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:.875rem;cursor:pointer;border-radius:999px}
+.ctrl svg{width:14px;height:14px;fill:currentColor}
+.sizer{display:inline-flex;align-items:center;gap:2px}
+.sizer button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:4px}
+.sizer button:hover{background:rgba(127,127,127,.15)}
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.js [data-reveal].in{opacity:1;transform:none}
+form[aria-disabled] input,form[aria-disabled] textarea,form[aria-disabled] button{cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js [data-reveal]{opacity:1;transform:none}.track{animation:none}}
+/* ---- interaction motion for every clickable ---- */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+a,button{-webkit-tap-highlight-color:transparent}
+.ctrl,.sizer button,.menu-btn,.send,.social a,.more,.wordmark,.tile,.st{transition:transform .35s var(--ease),background-color .35s var(--ease),color .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease),opacity .35s}
+.ctrl:hover,.ctrl:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.ctrl:active,.sizer button:active,.menu-btn:active,.send:active,.social a:active{transform:scale(.94)}
+.ctrl svg{transition:transform .35s var(--ease)}.ctrl:hover svg{transform:scale(1.25)}
+.sizer button:hover,.sizer button:focus-visible{transform:translateY(-2px)}
+.menu-btn:hover,.menu-btn:focus-visible{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.send:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.18)}
+.social a:hover,.social a:focus-visible{transform:translateY(-3px)}
+.social svg{transition:transform .45s var(--ease)}.social a:hover svg{transform:rotate(-8deg) scale(1.12)}
+.wordmark .oo2{display:inline-block;transition:transform .5s var(--ease)}
+.wordmark:hover .oo2,.wordmark:focus-visible .oo2{transform:translateX(.08em)}
+.wordmark .oo{display:inline-block;transition:transform .5s var(--ease)}
+.wordmark:hover .oo,.wordmark:focus-visible .oo{transform:translateX(-.04em)}
+.more{position:relative}
+.more:hover,.more:focus-visible{transform:translateX(4px)}
+.tile:hover{transform:translateY(-3px)}
+.st{transition:transform .35s var(--ease)}.st:hover{transform:scale(1.05)}
+.skip{transition:top .25s var(--ease)}
+
+.social{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:inherit;transition:background .3s}.social a:hover{background:rgba(127,127,127,.18)}.social svg{width:22px;height:22px}
+
+:root{color-scheme:light;--bg:#f6f1e7;--paper:#fbf8f2;--ink:#1d2731;--blue:#235579;--yak:#4a3426;--terra:#a4502f;--terra-t:#7a3520;--slate:#56626c;--line:#d9cfbf;--focus:#235579}
+body{background:var(--bg);color:var(--ink);font:400 1.0625rem/1.7 Montserrat,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0;color:var(--blue)}
+h2{font-size:clamp(2.25rem,5vw,3.75rem)}
+p{margin:0 0 1rem;max-width:34em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+/* the warp thread */
+.warp{position:fixed;left:50%;top:0;width:1px;height:100vh;z-index:0;pointer-events:none;background:linear-gradient(var(--blue),var(--blue)) top/1px calc(var(--page,0)*100%) no-repeat;opacity:.45}
+main,header,footer{position:relative;z-index:1}
+/* header */
+.util{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.25rem max(5vw,18px);font-size:.8125rem;color:var(--slate);border-bottom:1px solid var(--line)}
+.util p{margin:0}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;justify-content:center;position:relative;padding:1rem max(5vw,18px) .5rem}
+.wordmark{font:700 clamp(1.75rem,3.2vw,2.4rem)/1 Montserrat,sans-serif;color:var(--blue);text-decoration:none;letter-spacing:-.02em}
+.wordmark .oo{margin-right:-.13em}
+#site-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.75rem;list-style:none;margin:0;padding:.25rem max(5vw,18px) .9rem}
+#site-nav a{display:inline-block;padding:.5rem 0;font-size:.8125rem;font-weight:500;text-decoration:none;color:var(--ink);background:linear-gradient(var(--terra),var(--terra)) 0 100%/0 1px no-repeat;transition:background-size .4s}
+#site-nav a:hover,#site-nav a:focus-visible{background-size:100% 1px}
+.menu-btn{display:none;position:absolute;right:max(5vw,18px);top:50%;transform:translateY(-50%);min-height:44px;padding:0 1rem;border:1px solid var(--ink);background:transparent;font:500 .875rem Montserrat,sans-serif;color:var(--ink);border-radius:999px}
+/* hero film */
+.film{position:relative;margin:clamp(16px,3vw,40px) max(2.5vw,10px) 0;height:min(82vh,820px);min-height:420px;--tile:22px;border-radius:2px}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,39,49,.05) 40%,rgba(29,39,49,.72));z-index:1}
+.film.ph{animation:drift 60s linear infinite}
+.film.paused{animation-play-state:paused}
+@keyframes drift{to{background-position:220px 0}}
+.film .cap{position:absolute;z-index:2;left:clamp(18px,5vw,72px);bottom:clamp(18px,5vw,64px);right:18px;color:#fbf8f2}
+.film .cap h1{color:#fbf8f2;font-size:clamp(2.6rem,7vw,6rem);font-style:italic;max-width:12ch}
+.film .cap p{margin-top:1rem;font-size:.9375rem}
+.film .ctrl{position:absolute;z-index:2;right:clamp(18px,4vw,48px);top:clamp(18px,4vw,40px);color:#fbf8f2;background:rgba(29,39,49,.5)}
+.film .vlabel{position:absolute;z-index:2;left:clamp(18px,4vw,48px);top:clamp(18px,4vw,40px);padding:.4rem .75rem;background:var(--bg);font-size:.8125rem;border-radius:2px}
+/* weft pass (scroll animation) */
+.pass{padding-block:clamp(56px,10vw,140px);overflow:hidden}
+.pass svg{width:100%;height:60px;overflow:visible}
+.pass path{fill:none;stroke:var(--terra);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0)*1.6)}
+.pass .slide{font:italic 400 clamp(2.4rem,8vw,7.5rem)/1 "Cormorant Garamond",serif;color:var(--yak);white-space:nowrap;transform:translateX(calc(30% - var(--p,0)*70%));margin:0}
+.pass .slide.r{transform:translateX(calc(-60% + var(--p,0)*70%));color:var(--blue)}
+/* awards row */
+.awards{padding-block:clamp(48px,8vw,110px)}
+.awards .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:end;margin-bottom:2.5rem}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;aspect-ratio:3/2;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--slate);font-size:.8125rem;background:var(--paper);transition:color .4s,background .4s}
+.tile:hover{color:var(--blue);background:#fff}
+/* chapters */
+.ch{padding-block:clamp(56px,9vw,130px)}
+.ba{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,1fr) minmax(0,5fr);align-items:start}
+.ba figure{margin:0}
+.ba .after{grid-column:3;margin-top:clamp(40px,9vw,140px)}
+.ba .ph{aspect-ratio:4/5}
+figcaption{font-size:.8125rem;color:var(--slate);margin-top:.75rem}
+.text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;margin-top:clamp(40px,6vw,80px)}
+.text h2{grid-column:1}.text .body{grid-column:2;padding-top:.75rem}
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:center}
+.split.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.split.flip .ph{order:2}
+.split .ph{aspect-ratio:5/4}
+.split .body h2{margin-bottom:1.5rem}
+.wide .ph{aspect-ratio:21/9;margin-inline:calc(max(5vw,18px)*-1)}
+.wide .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2rem;margin-top:2.5rem}
+.ph.small{aspect-ratio:1;max-width:420px;width:100%;margin-left:auto}
+.more{display:inline-flex;align-items:center;gap:.6rem;margin-top:.5rem;font-weight:600;font-size:.875rem;color:var(--blue);text-decoration:none;min-height:44px}
+.more::after{content:"";width:36px;height:1px;background:currentColor;transition:width .4s}
+.more:hover::after{width:60px}
+/* little details */
+.details{background:var(--blue);color:#f6f1e7;padding-block:clamp(64px,10vw,140px)}
+.details h2{color:#f6f1e7}
+.details .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,6vw,96px)}
+.details dl{margin:0;display:grid;gap:1.75rem}
+.details dt{font:italic 400 1.6rem/1.1 "Cormorant Garamond",serif;margin-bottom:.35rem}
+.details dd{margin:0;max-width:38em}
+.details a{color:#fff;text-underline-offset:4px;transition:text-underline-offset .3s}.details a:hover{text-underline-offset:7px}
+.details .lede{font-size:1.125rem}
+/* contact */
+.contact .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,6vw,96px)}
+.contact form{width:90%;margin-left:auto;padding-left:clamp(0px,2vw,24px)}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem 1.5rem}
+label{display:block;font-size:.8125rem;font-weight:600;margin-bottom:.35rem}
+input,textarea{width:100%;font:inherit;font-size:1rem;padding:.8rem 0;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0}
+input:disabled,textarea:disabled{opacity:1;color:var(--slate);-webkit-text-fill-color:var(--slate)}
+textarea{min-height:120px;resize:vertical}
+.full{grid-column:1/-1}
+.send{min-height:48px;padding:0 2.25rem;border:0;background:var(--blue);color:#fff;font:600 .9375rem Montserrat,sans-serif;border-radius:999px;opacity:.55}
+.note{font-size:.8125rem;color:var(--terra-t);margin:0}
+/* running strip */
+.running{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line);background:var(--bg)}
+.running .head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.running h2{font-size:1.75rem}
+.st{display:flex;align-items:center;gap:.9rem;padding:0 2.75rem;color:var(--yak);font-size:.875rem;white-space:nowrap;list-style:none}
+.track{margin:0;padding:0}
+footer{padding:clamp(48px,6vw,80px) 0 2rem;background:var(--paper);border-top:1px solid var(--line);font-size:.875rem}
+footer .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:end}
+footer .news h3{font-size:1.9rem;margin-bottom:.5rem}
+footer .news form{grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:end;margin-top:1rem}
+.legal{margin-top:3rem;color:var(--slate);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(max-width:980px){
+ .menu-btn{display:inline-flex;align-items:center}
+ .top .bar{justify-content:flex-start;padding-bottom:1rem}
+ #site-nav{display:none}
+ .nav-open #site-nav{display:block;border-top:1px solid var(--line)}
+ #site-nav ul{flex-direction:column;align-items:flex-start;padding:1rem max(5vw,18px) 1.5rem;gap:0}
+ #site-nav a{font:400 1.6rem/1.3 "Cormorant Garamond",serif;padding:.35rem 0}
+ .warp{left:max(5vw,18px)}
+}
+@media(max-width:760px){
+ 
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ footer .grid>div:last-child{align-items:flex-start!important}
+ .awards .head,.text,.split,.split.flip,.wide .cols,.details .grid,.contact .grid,footer .grid{grid-template-columns:minmax(0,1fr)}
+ .text .body,.text h2{grid-column:auto}
+ .split.flip .ph{order:0}
+ .ba{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .ba .after{grid-column:2;margin-top:48px}
+ .film{height:72vh;max-height:640px}
+ .film .ctrl{top:64px;left:clamp(18px,4vw,48px);right:auto}
+ form{grid-template-columns:minmax(0,1fr)}
+ .contact form{width:100%;padding-left:clamp(14px,4vw,24px)}
+ .wide .ph{aspect-ratio:4/3}
+}
+footer .social{margin-right:-11px}@media(max-width:760px){footer .social{margin:0 0 0 -11px}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<div class="warp" aria-hidden="true"></div>
+<div class="util"><ul class="social" aria-label="Social media">
+<li><a href="#" aria-label="Uniloom on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="7.8" r="1.3" fill="currentColor"/><path d="M8 10.5v7M11.5 17.5v-7M11.5 13.5c0-2 1.3-3 2.8-3s2.7.9 2.7 3v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 21.3V13.6h2.5l.4-2.8H13V9.2c0-.8.3-1.4 1.4-1.4H16V5.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v1.8H7.9v2.8h2.3v7.7" fill="currentColor"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></a></li>
+</ul><div class="sizer" role="group" aria-label="Text size"><button type="button" data-size="-0.1" aria-label="Smaller text">A&minus;</button><button type="button" data-size="0" aria-label="Reset text size"><span data-size-out>100%</span></button><button type="button" data-size="0.1" aria-label="Larger text">A+</button></div></div>
+<header class="top">
+ <div class="bar"><a class="wordmark" href="#top" aria-label="Uniloom, home"><span aria-hidden="true">Unil<span class="oo">o</span><span class="oo2">o</span>m</span></a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button></div>
+ <nav id="site-nav" aria-label="Main"><ul><li><a href="#top">About Me</a></li><li><a href="#top">The Story</a></li><li><a href="#top">The Research</a></li><li><a href="#top">The Loom</a></li><li><a href="#top">The Production</a></li><li><a href="#top">Awards &amp; Recognition</a></li><li><a href="#top">Media</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+</header>
+<main id="main">
+ <section class="film ph" id="film" data-warp="#2f5f86" data-weft="#c9b79c" data-gap="#16222c" aria-label="Opening film">
+  <span class="vlabel">Opening film placeholder</span>
+  <button class="ctrl" type="button" data-pause="#film" data-play="Play motion" data-stop="Pause motion"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12"/><rect x="8.5" y="1" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1l10 6-10 6z"/></svg><span class="lab">Pause motion</span></button>
+  <div class="cap"><h1>Opening video</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+ </section>
+
+ <section class="pass" data-progress="1" aria-hidden="true">
+  <p class="slide">Integer posuere erat a ante</p>
+  <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path pathLength="1" d="M0 30 C120 5 200 55 320 30 S520 5 640 30 860 55 1000 30"/></svg>
+ </section>
+
+ <section class="awards wrap" aria-labelledby="aw">
+  <div class="head" data-reveal><h2 id="aw">Awards and partners</h2><p>Nullam quis risus eget urna mollis ornare vel eu leo. Cras justo odio, dapibus ac facilisis in.</p></div>
+  <ul class="tiles" data-reveal><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="5" fill="currentColor"/></svg><span>Award logo A</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 6 34 32H6Z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo B</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="16" y="16" width="8" height="8" fill="currentColor"/></svg><span>Award logo C</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M8 28c6-14 18-14 24 0M12 20c4-8 12-8 16 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo D</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M10 8v24M20 8v24M30 8v24M6 14h28M6 26h28" stroke="currentColor" stroke-width="2.2"/></svg><span>Award logo E</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="15" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo F</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 5l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Award logo G</span></li><li class="tile"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M6 30 20 8l14 22M13 22h14" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo H</span></li></ul>
+ </section>
+
+ <section class="pass" data-progress="1" aria-hidden="true">
+  <p class="slide r">Vestibulum id ligula porta</p>
+ </section>
+
+ <section class="ch wrap" aria-labelledby="c1">
+  <div class="ba">
+   <figure data-reveal><div class="ph macro" tabindex="0" style="--tile:18px" data-warp="#d8cfc0" data-weft="#9c8a76" data-gap="#4d4237" role="img" aria-label="Before: image placeholder. Focus or hover to magnify the weave; arrow keys move the lens."><span class="tag">Before</span></div><figcaption>Before · image placeholder</figcaption></figure>
+   <figure class="after" data-reveal><div class="ph macro" tabindex="0" style="--tile:18px" data-warp="#f1e9db" data-weft="#235579" data-gap="#2b1f17" role="img" aria-label="After: image placeholder. Focus or hover to magnify the weave; arrow keys move the lens."><span class="tag">After</span></div><figcaption>After · image placeholder</figcaption></figure>
+  </div>
+  <div class="text" data-reveal><h2 id="c1">Before &amp; After</h2><div class="body"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla.</p><a class="more" href="#top">Lorem ipsum</a></div></div>
+ </section>
+
+ <section class="ch wrap" aria-labelledby="c2">
+  <div class="split">
+   <div class="ph macro" tabindex="0" data-reveal style="--tile:16px" data-warp="#e8dcc6" data-weft="#a4502f" data-gap="#3b2a1e" role="img" aria-label="Income image placeholder. Focus or hover to magnify the weave."><span class="tag">Income image placeholder</span></div>
+   <div class="body" data-reveal><h2 id="c2">Income</h2><p>Maecenas faucibus mollis interdum. Cras mattis consectetur purus sit amet fermentum. Aenean lacinia bibendum nulla sed consectetur.</p><a class="more" href="#top">Lorem ipsum</a></div>
+  </div>
+ </section>
+
+ <section class="ch wrap wide" aria-labelledby="c3">
+  <div class="ph macro" tabindex="0" data-reveal style="--tile:20px" data-warp="#cdbfa8" data-weft="#5b4636" data-gap="#211812" role="img" aria-label="Workers with the carpets, image placeholder. Focus or hover to magnify the weave."><span class="tag">Workers with the carpets · image placeholder</span></div>
+  <div class="cols" data-reveal><h2 id="c3">Workers with the Carpets</h2><div><p>Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Nulla vitae elit libero, a pharetra augue.</p><a class="more" href="#top">Lorem ipsum</a></div></div>
+ </section>
+
+ <section class="ch wrap" aria-labelledby="c4">
+  <div class="split flip">
+   <div class="ph macro small" tabindex="0" data-reveal style="--tile:14px" data-warp="#e3e6e8" data-weft="#56626c" data-gap="#1d2731" role="img" aria-label="Ethnography and physics, image placeholder. Focus or hover to magnify the weave."><span class="tag">Ethnography + physics · image placeholder</span></div>
+   <div class="body" data-reveal><h2 id="c4">Ethnography + Physics <em>(With a Dash of Photography)</em></h2><p>Donec id elit non mi porta gravida at eget metus. Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor. Sed posuere consectetur est at lobortis.</p><a class="more" href="#top">Lorem ipsum</a></div>
+  </div>
+ </section>
+
+ <section class="details" aria-labelledby="ld">
+  <div class="wrap grid">
+   <div data-reveal><h2 id="ld">Little details about Uniloom</h2></div>
+   <div data-reveal>
+    <p class="lede">Uniloom is an adapted backstrap loom project created by 16-year-old engineer Ronav Pai Panemangalore and recognised as a 2026 venture by the <a href="https://india.socialimpactaward.net/project/uniloom/">Social Impact Award India</a>.</p>
+    <dl>
+     <div><dt>Purpose</dt><dd>Traditional backstrap looms require able-bodied operation, which excludes people with locomotor disabilities in remote regions like Ladakh from the local weaving economy.</dd></div>
+     <div><dt>Design</dt><dd>Affordable, open-source and locally reproducible, so individuals with disabilities can weave independently and earn a livelihood while preserving Changpa cultural identity.</dd></div>
+     <div><dt>Focus areas</dt><dd>Aligned with the UN Sustainable Development Goals for Decent Work and Economic Growth; Industry, Innovation and Infrastructure; and Responsible Consumption and Production.</dd></div>
+    </dl>
+   </div>
+  </div>
+ </section>
+
+ <section class="ch wrap contact" id="contact" aria-labelledby="ct">
+  <div class="grid">
+   <div data-reveal><h2 id="ct">Contact</h2><p style="margin-top:1.25rem">Curabitur blandit tempus porttitor. Nullam id dolor id nibh ultricies vehicula ut id elit.</p></div>
+   <form aria-disabled="true" aria-describedby="fnote" data-reveal>
+    <p class="note full" id="fnote">Preview only: this form is not active yet.</p>
+    <div><label for="a-name">Name</label><input id="a-name" name="name" autocomplete="name" disabled></div>
+    <div><label for="a-org">Organisation</label><input id="a-org" name="organisation" autocomplete="organization" disabled></div>
+    <div class="full"><label for="a-mail">Email</label><input id="a-mail" type="email" name="email" autocomplete="email" disabled></div>
+    <div class="full"><label for="a-msg">Message</label><textarea id="a-msg" name="message" disabled></textarea></div>
+    <div class="full"><button class="send" type="submit" disabled>Send</button></div>
+   </form>
+  </div>
+ </section>
+
+ <section class="running" aria-labelledby="rs">
+  <div class="wrap head"><h2 id="rs">Awards &amp; Recognition</h2><button class="ctrl" type="button" data-pause="#strip" data-play="Play logos" data-stop="Pause logos"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12"/><rect x="8.5" y="1" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1l10 6-10 6z"/></svg><span class="lab">Pause logos</span></button></div>
+  <div class="strip" id="strip"><ul class="track"><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="5" fill="currentColor"/></svg><span>Award logo A</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 6 34 32H6Z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo B</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="16" y="16" width="8" height="8" fill="currentColor"/></svg><span>Award logo C</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M8 28c6-14 18-14 24 0M12 20c4-8 12-8 16 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo D</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M10 8v24M20 8v24M30 8v24M6 14h28M6 26h28" stroke="currentColor" stroke-width="2.2"/></svg><span>Award logo E</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="15" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo F</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 5l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Award logo G</span></li><li class="st"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M6 30 20 8l14 22M13 22h14" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Partner logo H</span></li></ul></div>
+ </section>
+</main>
+<footer>
+ <div class="wrap grid">
+  <div class="news"><h3>Lorem ipsum dolor</h3><p>Maecenas sed diam eget risus varius blandit sit amet non magna. Etiam porta sem malesuada magna mollis euismod.</p>
+   <form aria-disabled="true"><div><label for="a-news">Email address</label><input id="a-news" type="email" disabled></div><button class="send" type="submit" disabled>Join</button></form></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1rem"><a class="wordmark" href="#top" aria-label="Uniloom, home"><span aria-hidden="true">Unil<span class="oo">o</span><span class="oo2">o</span>m</span></a><ul class="social" aria-label="Social media">
+<li><a href="#" aria-label="Uniloom on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="7.8" r="1.3" fill="currentColor"/><path d="M8 10.5v7M11.5 17.5v-7M11.5 13.5c0-2 1.3-3 2.8-3s2.7.9 2.7 3v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 21.3V13.6h2.5l.4-2.8H13V9.2c0-.8.3-1.4 1.4-1.4H16V5.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v1.8H7.9v2.8h2.3v7.7" fill="currentColor"/></svg></a></li>
+<li><a href="#" aria-label="Uniloom on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></a></li>
+</ul></div>
+ </div>
+ <div class="wrap legal"><span>© 2026 Uniloom</span></div>
+</footer>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement;
+/* text size */
+let sc=1;try{sc=+localStorage.getItem('uniloom-scale')||1}catch(e){}
+const setS=v=>{sc=Math.min(1.6,Math.max(.9,Math.round(v*100)/100));root.style.setProperty('--s',sc);$$('[data-size-out]').forEach(o=>o.textContent=Math.round(sc*100)+'%');try{localStorage.setItem('uniloom-scale',sc)}catch(e){}};
+setS(sc);
+$$('[data-size]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.size;setS(d===0?1:sc+d)}));
+/* mobile menu */
+const mb=$('.menu-btn');
+if(mb){const close=()=>{mb.setAttribute('aria-expanded','false');document.body.classList.remove('nav-open')};
+mb.addEventListener('click',()=>{const o=mb.getAttribute('aria-expanded')==='true';if(o)close();else{mb.setAttribute('aria-expanded','true');document.body.classList.add('nav-open');const f=$('#site-nav a');f&&f.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav-open')){close();mb.focus()}});
+$$('#site-nav a').forEach(a=>a.addEventListener('click',close));}
+/* woven texture: plain weave tile, vector so the lens stays sharp */
+const weave=(warp,weft,gap)=>{const t=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const x=i*10,y=j*10,up=(i+j)%2===0;
+const v=`<rect x="${x+1.4}" y="${y-.5}" width="7.2" height="11" rx="3.4" fill="url(#a)"/>`,h=`<rect x="${x-.5}" y="${y+1.4}" width="11" height="7.2" rx="3.4" fill="url(#b)"/>`;
+t.push(up?h+v:v+h);
+t.push(up?`<path d="M${x+3} ${y+1}q1 4 0 8M${x+6.5} ${y+1.5}q-1 3 0 7" stroke="#fff" stroke-opacity=".18" stroke-width=".35" fill="none"/>`:`<path d="M${x+1} ${y+3.5}q4 1 8 0M${x+1.5} ${y+6.5}q3-1 7 0" stroke="#fff" stroke-opacity=".18" stroke-width=".35" fill="none"/>`)}
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><defs><linearGradient id="a"><stop offset="0" stop-color="${warp}" stop-opacity=".55"/><stop offset=".45" stop-color="${warp}"/><stop offset="1" stop-color="${warp}" stop-opacity=".5"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop offset="0" stop-color="${weft}" stop-opacity=".55"/><stop offset=".45" stop-color="${weft}"/><stop offset="1" stop-color="${weft}" stop-opacity=".5"/></linearGradient></defs><rect width="20" height="20" fill="${gap}"/>${t.join('')}</svg>`;
+return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'};
+$$('.ph').forEach(p=>{const w=p.dataset.warp||'#e9e1d2',f=p.dataset.weft||'#8a6a4f',g=p.dataset.gap||'#3b2a1e';p.style.backgroundImage=weave(w,f,g);p.style.setProperty('--ph-bg',g)});
+/* macro lens */
+const K=7;
+$$('.macro').forEach(m=>{const l=document.createElement('span');l.className='lens';l.setAttribute('aria-hidden','true');m.appendChild(l);
+const tile=parseFloat(getComputedStyle(m).getPropertyValue('--tile'))||16;l.style.backgroundImage=m.style.backgroundImage;l.style.backgroundSize=tile*K+'px '+tile*K+'px';
+let x=0,y=0;const put=()=>{const r=l.offsetWidth/2;l.style.left=x+'px';l.style.top=y+'px';l.style.backgroundPosition=`${-x*K+r}px ${-y*K+r}px`};
+m.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=m.getBoundingClientRect();x=e.clientX-b.left;y=e.clientY-b.top;m.classList.add('zoom');put()});
+m.addEventListener('pointerleave',()=>m.classList.remove('zoom'));
+m.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=m.getBoundingClientRect();x=e.clientX-b.left;y=e.clientY-b.top;m.classList.toggle('zoom');put()});
+m.addEventListener('focus',()=>{x=m.clientWidth/2;y=m.clientHeight/2;m.classList.add('zoom');put()});
+m.addEventListener('blur',()=>m.classList.remove('zoom'));
+m.addEventListener('keydown',e=>{const d={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];if(!d)return;e.preventDefault();x=Math.max(0,Math.min(m.clientWidth,x+d[0]));y=Math.max(0,Math.min(m.clientHeight,y+d[1]));m.classList.add('zoom');put()})});
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+$$('[data-reveal]').forEach(el=>reduce?el.classList.add('in'):io.observe(el));
+/* scroll-linked progress: --p from 0 to 1 while the element crosses the viewport */
+const prog=$$('[data-progress]');let tick=false;
+const upd=()=>{tick=false;const vh=innerHeight;prog.forEach(el=>{const b=el.getBoundingClientRect();const p=reduce?1:Math.min(1,Math.max(0,(vh-b.top)/(vh+b.height*(+el.dataset.progress||1))));el.style.setProperty('--p',p.toFixed(4))});const d=root.scrollHeight-vh;root.style.setProperty('--page',d>0?(scrollY/d).toFixed(4):0)};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd();
+/* pause controls (logo strip, film) */
+$$('[data-pause]').forEach(b=>{const t=$(b.dataset.pause);const lab=b.querySelector('.lab');
+const set=p=>{t.classList.toggle('paused',p);b.setAttribute('aria-pressed',p);if(lab)lab.textContent=p?(b.dataset.play||'Play'):(b.dataset.stop||'Pause');b.querySelector('.i-pause').style.display=p?'none':'';b.querySelector('.i-play').style.display=p?'':'none'};
+set(reduce);b.addEventListener('click',()=>set(!t.classList.contains('paused')))});
+/* inactive contact form */
+$$('form[aria-disabled]').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
+/* duplicate strip tiles for the seamless loop */
+$$('.track').forEach(t=>{const kids=[...t.children];kids.forEach(k=>{const c=k.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelectorAll('a,button').forEach(a=>a.tabIndex=-1);t.appendChild(c)})});
+}
+</script>
+</body>
+</html>
