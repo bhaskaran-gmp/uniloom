@@ -1,0 +1,109 @@
+/* ==========================================================================
+   UNILOOM · home.css  (home page only)
+   ========================================================================== */
+
+/* ---- Reel link ---- */
+.reel .more-light{color:var(--paper)}
+
+/* ---- Weave band with the adoption partner ---- */
+.loomrows{background:var(--paper);border-block:1px solid var(--rule);padding-block:clamp(40px,6vw,72px)}
+.loomrows svg{width:100%;height:auto;display:block;max-height:420px}
+.loomrows .wp{stroke:#c9bfae;stroke-width:6;stroke-linecap:round}
+.loomrows .wf{fill:none;stroke:var(--terra);stroke-width:7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.loomrows .wf.b{stroke:var(--blue)}
+.partner{align-self:center}
+.partner h2{font-size:clamp(1.25rem,2.2vw,1.6rem);margin-bottom:1.25rem}
+.partner img{width:208px;height:auto;background:#fff;padding:12px;border:1px solid var(--rule)}
+
+/* ---- Opening: film edge to edge, then the headline ---- */
+.film-wrap{padding:0}
+.film{max-height:86vh}
+section.col,.hero-line{margin-inline:auto}
+.hero-line{padding-block:clamp(36px,6vw,80px) 0}
+.hero-line p{margin:0;max-width:20ch;font:700 clamp(2rem,4.6vw,3.75rem)/1.12 var(--f-sans);letter-spacing:-.03em;color:var(--blue);text-wrap:balance}
+
+/* ---- Partner: slim band, weave as a ribbon ---- */
+.loomrows.slim{padding-block:clamp(24px,3vw,36px)}
+.slim-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center}
+.slim-row svg{height:130px}
+.slim .partner{text-align:center}
+.slim .partner h2{margin-bottom:.9rem}
+.slim .partner img{display:block;margin-inline:auto}
+
+/* ---- Before and after: woven in, strip by strip (weave-compare.js) ---- */
+.wv-intro h2{font-size:clamp(2rem,3.8vw,3rem);margin-bottom:1rem}
+.wv figure{margin:0}
+.wv-stage{position:relative;aspect-ratio:3/4;width:100%;overflow:hidden;background:var(--ph-bg)}
+.wv-before,.wv-after{position:absolute;inset:0}
+.wv-stage picture,.wv-stage img{width:100%;height:100%;object-fit:cover}
+.wv-shuttle{display:none;position:absolute;left:0;top:0;width:54px;height:14px;margin:-7px 0 0 -27px;border-radius:50%;background:linear-gradient(#b9835a,#7a4a2b);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.wv-shuttle::after{content:"";position:absolute;left:16px;right:16px;top:5px;height:4px;border-radius:2px;background:var(--terra)}
+.wv figcaption{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;margin-top:.5rem}
+.wv-name{flex:1;min-height:44px;padding:.35rem 0;border:0;border-top:3px solid var(--rule);background:none;cursor:pointer;text-align:left;font:600 .875rem/1.35 var(--f-sans);color:var(--slate);transition:color .3s,border-color .3s}
+.wv-name:last-child{text-align:right}
+.wv-name.on{color:var(--blue);border-color:var(--terra)}
+.wv figcaption .fig-no{flex-basis:100%}
+.wv-range{width:100%;height:44px;margin:0;accent-color:var(--terra);cursor:ew-resize}
+/* without JavaScript the two photographs simply sit one above the other */
+html:not(.js) .wv-stage{aspect-ratio:auto}
+html:not(.js) .wv-before,html:not(.js) .wv-after{position:static;aspect-ratio:3/4}
+html:not(.js) .wv-range{display:none}
+
+.wv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:start}
+.wv-intro{position:sticky;top:22vh}
+.wv figure{max-width:min(100%,calc((100vh - 190px) * .75));margin-inline:auto}
+@media (prefers-reduced-motion:no-preference){
+ .js .wv-track{height:250vh}
+ .js .wv-stick{position:sticky;top:24px}
+}
+
+/* ---- Photo beside text, alternating ---- */
+.rows .row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.rows .row + .row{margin-top:clamp(56px,8vw,112px)}
+.rows figure{margin:0}
+.rows .frame{aspect-ratio:3/2}
+.rows h2{margin-bottom:1rem}
+.rows .row:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.rows .row:nth-child(even) figure{order:-1}
+
+/* ---- Motion ---- */
+.hero-line .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.hero-line .w span{display:inline-block}
+.js .hero-line p[data-reveal]{opacity:1;transform:none}
+.js .hero-line .w span{transform:translateY(115%);transition:transform .9s var(--ease)}
+.js .hero-line .in .w span{transform:none}
+/* details appear one line after another */
+.js .spec dt,.js .spec dd{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .spec.in dt,.js .spec.in dd{opacity:1;transform:none}
+.spec.in :is(dt,dd):nth-of-type(2){transition-delay:.15s}
+.spec.in :is(dt,dd):nth-of-type(3){transition-delay:.3s}
+.spec.in :is(dt,dd):nth-of-type(4){transition-delay:.45s}
+.spec.in :is(dt,dd):nth-of-type(5){transition-delay:.6s}
+.slim .partner img{transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.slim .partner img:hover{transform:translateY(-4px);box-shadow:0 14px 28px -12px rgba(29,39,49,.35)}
+@media (prefers-reduced-motion:reduce){
+ .js .hero-line .w span{transform:none}
+ .js .spec dt,.js .spec dd{opacity:1;transform:none}
+}
+
+/* ---- Little details ---- */
+.spec h2{margin:0}
+.spec dd p{max-width:44em;margin:0}
+.spec dd p + p{margin-top:.75rem}
+
+/* ---- Get in touch: introduction beside the form ---- */
+.touch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.touch h2{margin-bottom:1rem}
+.touch .cf,.touch .thanks{width:auto;margin:0}
+
+@media (max-width:900px){
+ .rows .row,.rows .row:nth-child(even),.touch,.slim-row,.wv{grid-template-columns:minmax(0,1fr)}
+ .wv-intro{position:static}
+ .rows .row:nth-child(even) figure{order:0}
+}
+@media (max-width:760px){
+ .film{max-height:78vh}
+ .js .wv-stick{top:84px}
+ .wv figure{max-width:min(100%,calc((100svh - 260px) * .75))}
+}
+@media (max-width:760px){ .partner img{width:180px} }

@@ -1,0 +1,29 @@
+/* ==========================================================================
+   UNILOOM · contact.css  (Contact page only; form styles are in components.css)
+   ========================================================================== */
+.tbc{display:inline-block;padding:.5rem 1rem;border:1px dashed var(--slate);font:400 .8125rem var(--f-mono);color:var(--slate)}
+.ct{padding-top:0}
+.ct-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+.ct .cf{width:auto;margin:0;box-shadow:0 30px 60px -40px rgba(29,39,49,.35)}
+.ct .thanks{margin:0}
+.ct .spec h2{font-size:1.4rem}
+.ct .spec dl{grid-template-columns:minmax(0,1fr)}
+.ct .spec dd{border-top:0;padding-top:0}
+.ct .spec .social{margin-left:-11px}
+.cf select{width:100%;min-height:48px;font:inherit;font-size:1.0625rem;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
+
+/* Each field rises in turn once the form is on screen */
+.js .cf > *:not(.hp){opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .cf.in > *:not(.hp){opacity:1;transform:none}
+.cf.in > :nth-child(4){transition-delay:.1s}
+.cf.in > :nth-child(5){transition-delay:.2s}
+.cf.in > :nth-child(6){transition-delay:.3s}
+.cf.in > :nth-child(8){transition-delay:.4s}
+
+.ct-photo{display:grid;place-items:center;aspect-ratio:21/9;border:1px dashed var(--slate);background:var(--paper)}
+.ct-photo span{font:400 .8125rem var(--f-mono);color:var(--slate);padding:1rem;text-align:center}
+
+@media (max-width:900px){
+ .ct-grid{grid-template-columns:minmax(0,1fr)}
+ .ct-photo{aspect-ratio:4/3}
+}

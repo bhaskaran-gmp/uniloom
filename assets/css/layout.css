@@ -1,0 +1,77 @@
+/* ==========================================================================
+   UNILOOM · layout.css
+   Side rail (header), page grid, sections, footer. Loaded on every page.
+   Breakpoints: 1000px (rail becomes top bar: iPad and below), 760px (phone).
+   ========================================================================== */
+
+/* ---- Rail (header) ---- */
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:20;display:flex;flex-direction:column;gap:1.5rem;padding:28px 24px;border-right:1px solid var(--rule);background:var(--bg);overflow-y:auto}
+.wordmark{font:700 2rem/1 var(--f-sans);color:var(--blue);text-decoration:none;letter-spacing:-.02em;transition:transform .35s var(--ease)}
+.wordmark .oo{display:inline-block;margin-right:-.13em;transition:transform .5s var(--ease)}
+.wordmark .oo2{display:inline-block;transition:transform .5s var(--ease)}
+.wordmark:hover .oo,.wordmark:focus-visible .oo{transform:translateX(-.04em)}
+.wordmark:hover .oo2,.wordmark:focus-visible .oo2{transform:translateX(.08em)}
+#site-nav ol{list-style:none;margin:0;padding:0}
+#site-nav li{border-top:1px solid var(--rule)}
+#site-nav a{display:flex;gap:.75rem;align-items:baseline;padding:.55rem 0;font:500 .875rem/1.3 var(--f-sans);text-decoration:none;color:var(--ink);
+ background:linear-gradient(var(--terra),var(--terra)) 0 calc(100% - 6px)/0 1px no-repeat;
+ transition:color .3s,padding .35s var(--ease),background-size .4s var(--ease)}
+#site-nav a:hover,#site-nav a:focus-visible,#site-nav a[aria-current="page"]{color:var(--blue);padding-left:6px;background-size:60% 1px}
+.rail .foot{margin-top:auto;font-size:.8125rem}
+.rail .foot-label{margin:0 0 .25rem}
+.rail .sizer{margin-left:-12px}
+.menu-btn{display:none}
+
+/* ---- Page ---- */
+.page{margin-left:var(--rail)}
+.col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:clamp(24px,4vw,56px);max-width:1080px;padding-inline:clamp(20px,5vw,72px)}
+section{padding-block:clamp(48px,7vw,96px)}
+.note{border-left:2px solid var(--terra);padding-left:.9rem;font-size:.9375rem;font-style:italic;color:var(--slate);align-self:start;position:sticky;top:32px}
+.note b{display:block;font:500 .75rem var(--f-mono);font-style:normal;color:var(--terra-t);margin-bottom:.35rem}
+.text h2{margin:2rem 0 1rem}
+
+/* ---- Footer ---- */
+.site-foot{padding:2.5rem 0 2rem;font-size:.9375rem;border-top:1px solid var(--rule)}
+.site-foot .col{align-items:end}
+.foot-title{font-size:1.25rem;margin:0 0 .4rem}
+.news{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.1rem;align-items:end;margin-top:.75rem}
+.news label{display:block;font:600 .8125rem var(--f-sans);margin-bottom:.3rem}
+.news input{width:100%;font:inherit;font-size:1.0625rem;padding:.6rem 0;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0}
+.news input:disabled,.news .send:disabled{cursor:not-allowed}
+.foot-end .mono{margin:0}
+.site-foot .social,.rail .social{margin-left:-11px}
+
+/* ---- Back to top: the ring fills as you read ---- */
+.to-top{position:fixed;right:clamp(12px,2.5vw,28px);bottom:clamp(12px,2.5vw,28px);z-index:30;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--paper);cursor:pointer;box-shadow:0 10px 24px rgba(29,39,49,.28);
+ opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .35s,transform .35s var(--ease)}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top.show:hover,.to-top.show:focus-visible{transform:translateY(-4px)}
+.to-top svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.to-top .ring{stroke:#e9b59c;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--page,0));transform:rotate(-90deg);transform-origin:center}
+
+/* ---- iPad and below: rail becomes a sticky top bar with a menu ---- */
+@media (max-width:1000px){
+ :root{--rail:0px}
+ .rail{position:sticky;bottom:auto;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px clamp(16px,4vw,32px);border-right:0;border-bottom:1px solid var(--rule);overflow:visible;max-height:100vh}
+ .nav-open .rail{overflow-y:auto}
+ .rail .foot{display:none;flex-basis:100%}
+ .nav-open .rail .foot{display:block}
+ .menu-btn{display:inline-flex;align-items:center;margin-left:auto;min-height:44px;padding:0 1rem;border:1px solid var(--ink);background:var(--bg);font:600 .875rem var(--f-sans);color:var(--ink);cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+ .menu-btn:hover,.menu-btn:focus-visible{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+ .menu-btn:active{transform:scale(.94)}
+ #site-nav{display:none;flex-basis:100%}
+ .nav-open #site-nav{display:block}
+ #site-nav a{font-size:1.125rem;padding:.7rem 0}
+ .wordmark{font-size:1.6rem}
+}
+
+/* ---- Phone ---- */
+@media (max-width:760px){
+ .news{grid-template-columns:minmax(0,1fr)}
+ .news .send{justify-self:start}
+ .site-foot{padding-bottom:5rem}
+}
+@media (max-width:760px){
+ .col{grid-template-columns:minmax(0,1fr)}
+ .note{position:static}
+}

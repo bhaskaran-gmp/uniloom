@@ -1,0 +1,53 @@
+/* ==========================================================================
+   UNILOOM · story.css  (The Story page only)
+   ========================================================================== */
+.st-open{padding-bottom:clamp(24px,3vw,40px)}
+.st-open h1{font-size:clamp(2.6rem,6vw,4.75rem);letter-spacing:-.035em;margin-bottom:1.25rem}
+
+/* ---- Chapter bar: sticky under the top of the page ---- */
+.chapters{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:1rem;padding:.5rem clamp(20px,5vw,72px);background:rgba(251,250,246,.96);border-block:1px solid var(--rule);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wheel{flex:none;width:34px;height:34px}
+.wheel svg{width:100%;height:100%;overflow:visible}
+.wheel .th{fill:none;stroke:var(--rule);stroke-width:1.5}
+.wheel .ar{fill:none;stroke:var(--terra);stroke-width:2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:20px 20px;stroke-dasharray:100.53;stroke-dashoffset:100.53;transition:stroke-dashoffset .7s var(--ease)}
+.wheel .dt{fill:var(--bg);stroke:var(--rule);stroke-width:1.2;transition:fill .4s,stroke .4s}
+.wheel .dt.on,.wheel .dt.done{fill:var(--terra);stroke:var(--terra)}
+.chips{list-style:none;margin:0;padding:0;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1}
+.chips::-webkit-scrollbar{display:none}
+.chips>li{flex:none}
+.chip{display:inline-block;min-height:44px;padding:.7rem .6rem;white-space:nowrap;text-decoration:none;font:500 .8125rem var(--f-sans);color:var(--slate);border-bottom:2px solid transparent;transition:color .3s,border-color .3s}
+.chip b{font:500 .6875rem var(--f-mono);color:var(--terra-t);margin-right:.4rem}
+.chip:hover,.chip:focus-visible,.chip[aria-current]{color:var(--blue);border-bottom-color:var(--terra)}
+
+/* ---- Chapters ---- */
+.chap{scroll-margin-top:72px;padding-block:clamp(40px,6vw,80px)}
+/* No side notes on this page, so chapters take the full column:
+   a fixed-size photo, and the text in the space left (line length capped below). */
+.chap.col{grid-template-columns:minmax(0,1fr)}
+.split-23{grid-template-columns:minmax(0,clamp(220px,24vw,300px)) minmax(0,1fr);align-items:start}
+.split-23.rev{grid-template-columns:minmax(0,1fr) minmax(0,clamp(220px,24vw,300px))}
+.split-23.rev > .fig{order:2}
+.chap-head{display:flex;align-items:baseline;gap:1rem;margin-bottom:1.25rem}
+.chap-head h2{font-size:clamp(1.7rem,3.2vw,2.4rem);outline:none}
+.num{flex:none;font:500 .9375rem var(--f-mono);color:var(--terra-t);border-bottom:1px solid var(--terra);padding-bottom:2px}
+.chap-body p{max-width:36em}
+.qt{font-style:italic;font-size:1.2em;color:var(--yak)}
+.fin{font:italic 400 clamp(1.35rem,2.4vw,1.75rem)/1.35 var(--f-serif);color:var(--yak);margin-top:1.5rem}
+s{text-decoration-thickness:2px;text-decoration-color:var(--terra)}
+
+/* The photo stays in view while its chapter is read */
+@media (min-width:901px) and (min-height:640px){
+ .split-23 > .fig{position:sticky;top:90px}
+}
+
+/* ---- iPad and below: the top bar is sticky, so the chapter bar sits under it ---- */
+@media (max-width:1000px){
+ .chapters{top:69px}
+ .chap{scroll-margin-top:140px}
+ .split-23 > .fig{top:155px}
+}
+@media (max-width:900px){
+ .split-23,.split-23.rev{grid-template-columns:minmax(0,1fr)}
+ .split-23.rev > .fig{order:0}
+ .split-23 .fig{max-width:420px}
+}

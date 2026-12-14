@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /includes/
+Disallow: /storage/
+Disallow: /contact-send.php
+
+Sitemap: https://uniloom.in/sitemap.xml

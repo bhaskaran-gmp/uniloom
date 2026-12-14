@@ -1,0 +1,99 @@
+/* ==========================================================================
+   UNILOOM · education.css  (Education & Advocacy page only)
+   ========================================================================== */
+.index{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:1.5rem}
+.index a{display:inline-flex;align-items:center;min-height:44px;font:500 .8125rem var(--f-sans);color:var(--blue);text-decoration:none;
+ background:linear-gradient(var(--terra),var(--terra)) 0 calc(100% - 8px)/0 1px no-repeat;transition:background-size .45s var(--ease)}
+.index a:hover,.index a:focus-visible{background-size:100% 1px}
+
+#exhibit,#communities,#mobilising{scroll-margin-top:96px}
+#exhibit h2,#communities h2,#mobilising h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.5rem;max-width:none}
+h3{font-size:clamp(1.2rem,2vw,1.5rem);margin:0 0 .75rem}
+.split + .joined{margin-top:2rem}
+.joined{max-width:44em}
+.say{margin-bottom:1.5rem}
+
+/* ---- Three questions ---- */
+.questions{background:var(--bg);border:1px solid var(--rule);padding:clamp(20px,3vw,32px)}
+.questions ol{list-style:none;margin:0;padding:0;counter-reset:q}
+.questions li{display:grid;grid-template-columns:2.5rem minmax(0,1fr);padding:1rem 0;border-top:1px solid var(--rule);counter-increment:q}
+.questions li::before{content:counter(q,decimal-leading-zero);font:500 .8125rem/2 var(--f-mono);color:var(--terra-t)}
+.js .questions li{opacity:0;transform:translateX(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js .questions.in li{opacity:1;transform:none}
+.questions.in li:nth-child(1){transition-delay:.25s}
+.questions.in li:nth-child(2){transition-delay:.45s}
+.questions.in li:nth-child(3){transition-delay:.65s}
+
+/* ---- Timeline: the thread draws as you scroll (--p from site.js) ---- */
+.timeline{position:relative;margin-top:clamp(40px,6vw,72px);padding-left:clamp(20px,3vw,36px)}
+.timeline::before,.timeline::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--rule)}
+.timeline::after{background:var(--terra);transform-origin:top;transform:scaleY(var(--p,1))}
+.milestone{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.milestone + .milestone{margin-top:clamp(40px,6vw,72px)}
+.milestone.flip{grid-template-columns:minmax(0,1fr) minmax(0,280px)}
+.count{display:flex;align-items:baseline;gap:.75rem;color:var(--terra-t);margin:0 0 .75rem}
+.numeral{font:400 clamp(3.5rem,8vw,6rem)/1 var(--f-serif);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.attendees{list-style:none;margin:1.25rem 0 0;padding:1rem 0 0;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font:500 .875rem var(--f-sans)}
+.attendees strong{font:400 1.5rem var(--f-serif);color:var(--terra-t);font-variant-numeric:tabular-nums}
+
+/* ---- Films ---- */
+.movie{width:min(100%,260px);margin:0}
+.movie figcaption span{display:block;margin-top:.5rem}
+.movie video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:var(--ink);box-shadow:0 24px 48px -24px rgba(29,39,49,.45)}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(40px,6vw,72px)}
+.try p + h3{margin-top:2rem}
+
+/* ---- Gallery: two rows of three with level edges. Each photo's width follows its
+   own shape (--r), so only the very tall one is trimmed. ---- */
+.subhead{margin:clamp(48px,7vw,88px) 0 1.5rem}
+.gallery{display:grid;gap:28px}
+.grow{display:flex;align-items:flex-start;gap:16px}
+.grow .fig{flex:var(--r) 1 0;min-width:0;margin:0}
+.grow .frame{aspect-ratio:var(--r)}
+.gallery .frame picture,.gallery .frame img{height:100%}
+.grow:nth-child(1) .fig:nth-child(1){--r:1.605}
+.grow:nth-child(1) .fig:nth-child(2){--r:1.437}
+.grow:nth-child(1) .fig:nth-child(3){--r:.75}
+.grow:nth-child(2) .fig:nth-child(1),.grow:nth-child(2) .fig:nth-child(2){--r:.75}
+.grow:nth-child(2) .fig:nth-child(3){--r:1.249}
+
+/* ---- Reach: large counting figures ---- */
+.reach{margin-top:clamp(40px,6vw,72px);padding:clamp(28px,5vw,56px);background:var(--ink);color:var(--paper);text-align:center}
+.reach h3{color:var(--paper)}
+.reach dl{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem clamp(40px,10vw,140px);margin:1.5rem 0 0}
+.reach dl > div{display:flex;flex-direction:column-reverse}
+.reach dt{font:500 .8125rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.reach dd{margin:0;font:400 clamp(5rem,13vw,9rem)/1.05 var(--f-serif);color:#e9b59c;font-variant-numeric:lining-nums tabular-nums}
+
+.reel .head h2{margin:0;color:var(--paper);font-size:1.25rem}
+.st .name{font:600 .875rem/1.35 var(--f-sans)}
+@media (prefers-reduced-motion:reduce){ .strip{overflow-x:auto} }
+
+/* ---- Empathise, Try, Build ---- */
+.sequence{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem clamp(12px,3vw,32px);max-width:none;margin:2rem 0;font:400 clamp(1.6rem,4vw,3rem)/1.3 var(--f-serif)}
+.sequence i{font-style:normal;color:var(--slate)}
+.sequence strong{font-weight:400;color:var(--terra-t);background:linear-gradient(var(--terra),var(--terra)) 0 100%/0 2px no-repeat;transition:background-size .8s var(--ease) 1.2s}
+.sequence.in strong,html:not(.js) .sequence strong{background-size:100% 2px}
+.js .sequence > *{opacity:0;transition:opacity .6s ease}
+.js .sequence.in > *{opacity:1}
+.sequence.in > :nth-child(2){transition-delay:.2s}
+.sequence.in > :nth-child(3){transition-delay:.4s}
+.sequence.in > :nth-child(4){transition-delay:.6s}
+.sequence.in > :nth-child(5){transition-delay:.8s}
+
+.winter{background:var(--paper);border-left:3px solid var(--blue);padding:clamp(20px,3vw,36px)}
+.winter h4{margin:0 0 .35rem;font:600 1rem var(--f-sans);color:var(--blue)}
+.winter p{margin:0}
+.winter .split{gap:1.5rem 3rem}
+.group{margin-top:2rem}
+.invite{font:italic 400 clamp(1.35rem,2.6vw,2rem)/1.4 var(--f-serif);color:var(--yak);max-width:34em;margin:2rem 0 1rem}
+
+@media (max-width:900px){
+ .milestone,.milestone.flip,.try{grid-template-columns:minmax(0,1fr)}
+ .milestone .movie,.try .movie{justify-self:center}
+}
+@media (max-width:760px){
+ .gallery{gap:20px}
+ .grow{flex-wrap:wrap;gap:20px 10px}
+ .grow:nth-child(1) .fig:nth-child(1),.grow:nth-child(2) .fig:nth-child(3){flex-basis:100%}
+}
